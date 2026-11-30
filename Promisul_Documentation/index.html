@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Promisul · Documentation</title>
+<style>
+:root{
+  --coral:#fd6f75; --cream:#f2ebd3; --green:#6ecb7c;
+  --ink:#111; --gray:#6b6b6b; --line:#e4e0d6; --bg:#fff;
+  --sans:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+h1,h2,h3,p,ul{margin:0}
+
+/* ───────── 상단바 ───────── */
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:2px solid var(--ink)}
+.brand{font-weight:900;font-size:18px;letter-spacing:-.02em;text-decoration:none}
+.tabs{display:flex;gap:2px}
+.tabs button{white-space:nowrap;border:2px solid transparent;background:none;padding:6px 9px;border-radius:999px;font-weight:700;font-size:13px}
+.tabs button:hover{border-color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--coral);border-color:var(--ink)}
+
+main{padding:20px 16px 8px}
+.panel{display:none}
+.panel.on{display:block}
+.w{width:100%;margin:0 auto}
+
+/* ───────── 공통 틀: 왼쪽 색 카드 + 오른쪽 내용 ───────── */
+.frame{display:grid;gap:18px;border:2px solid var(--ink);border-radius:18px;padding:16px;background:#fff}
+.lcard{border:2px solid var(--ink);border-radius:16px;padding:20px 18px 22px;box-shadow:4px 4px 0 var(--ink)}
+.lcard.c1{background:var(--coral)}.lcard.c2{background:var(--cream)}.lcard.c3{background:var(--green)}
+.lcard.dash{background:#fff;border-style:dashed;box-shadow:none}
+.lcard .no{font-weight:800;font-size:14px;margin-bottom:6px}
+.lcard .lt{font-weight:900;letter-spacing:-.03em;line-height:1.1;font-size:34px;margin-bottom:16px}
+.lcard.hero{padding-top:30px}
+.lcard .lt.sm{font-size:30px;position:relative;top:4px}
+.lcard ul{list-style:none;padding:0}
+.lcard li{font-size:17px;line-height:1.55;font-weight:600;padding:9px 0;border-top:2px solid rgba(17,17,17,.18)}
+
+.rarea{min-width:0}
+
+/* Concept */
+.txt p{font-size:18px;line-height:1.85;font-weight:500;margin-bottom:1.5em}
+.txt p:last-child{margin-bottom:1em}
+.txt p:first-child{margin-bottom:2.6em}
+.txt p b{font-weight:800;font-size:1.12em;line-height:1;margin-right:.08em}
+
+/* Develop */
+.cards3{display:grid;gap:12px;align-content:start}
+.dcard{border:2px solid var(--ink);border-radius:14px;padding:16px 16px 18px;background:#fff}
+.dcard .chip{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:1px 12px;font-weight:900;font-size:13px;margin-bottom:8px}
+.dcard.c1 .chip{background:var(--coral)}.dcard.c2 .chip{background:var(--cream)}.dcard.c3 .chip{background:var(--green)}
+.dcard h3{font-size:21px;font-weight:900;letter-spacing:-.02em;line-height:1.3;margin-bottom:10px}
+.dcard ul{list-style:none;padding:0}
+.dcard li{font-size:13.1px;line-height:1.6;padding:8px 0;border-top:2px solid var(--line)}
+.dcard li b{display:block;font-size:1.22em;font-weight:800;color:var(--gray);margin-bottom:1px}
+
+/* How to use */
+.step{display:none}
+.step.on{display:block}
+.snav{display:flex;flex-wrap:wrap;gap:2px 16px;align-content:flex-start}
+.snav button{background:none;border:0;border-bottom:2px solid var(--line);padding:6px 2px;font-size:15px;font-weight:700;color:var(--gray);text-align:left}
+.snav button .no{margin-right:6px;font-size:.85em;font-weight:700}
+.snav button:hover{color:var(--ink)}
+.snav button[aria-selected=true]{color:var(--ink);font-weight:900;border-bottom:4px solid var(--coral)}
+.sbody{display:grid;gap:18px;min-width:0}
+.sdesc .no{font-size:14px;font-weight:800;color:var(--gray);margin-bottom:4px}
+.sdesc h2{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px}
+.sdesc ul{list-style:none;padding:0}
+.sdesc li{font-size:17px;font-weight:600;line-height:1.55;padding:9px 0;border-top:2px solid var(--line)}
+.imgs figure.w-prep figcaption{text-align:center}
+.sdesc .ind{display:block;padding-left:14px}
+.step[data-step=home] .sdesc .ind{padding-left:0}
+.sdesc li{word-break:keep-all;overflow-wrap:break-word}
+
+.imgs{display:flex;flex-wrap:wrap;gap:16px;align-content:flex-start;align-items:flex-start}
+.imgs figure{margin:0;width:calc(50% - 8px)}
+.imgs figure.big,.imgs figure.w-start{width:100%}
+.imgs .stack{display:flex;flex-direction:column;gap:16px;width:calc(50% - 8px)}
+.imgs .stack figure{width:100%}
+.imgs .stackcap{margin-top:-8px;text-align:center;font-weight:800;font-size:15px}
+.imgs img{display:block;width:100%;height:auto;border:2px solid var(--ink);border-radius:14px;background:var(--cream)}
+.imgs figure.sq img{border-radius:18px}
+.imgs figcaption{margin-top:8px;font-weight:800;font-size:15px}
+.imgs figcaption span{display:block;font-weight:500;color:var(--gray);font-size:13px}
+
+.vids{display:grid;gap:14px;align-content:start}
+.vid{border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--cream)}
+.vid .fr{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:#fff;font-weight:700;color:var(--gray)}
+.vid .fr iframe,.vid .fr video{width:100%;height:100%;border:0}
+.vid h3{padding:10px 14px;font-size:16px;font-weight:900}
+
+/* ───────── 맨 아래 ───────── */
+footer{margin:28px auto 0;padding:18px 16px 32px;border-top:2px solid var(--ink);font-size:14px;display:grid;gap:4px}
+footer b{font-weight:800}
+footer .g{color:var(--gray)}
+
+/* ───────── 데스크톱: 모든 화면을 같은 16:9 틀로 고정 ───────── */
+@media (min-width:861px){
+  .top{padding:12px 40px;gap:16px}
+  .brand{font-size:24px}
+  .tabs{gap:6px}
+  .tabs button{padding:8px 18px;font-size:17px}
+  main{padding:22px 24px 0}
+  .w{width:min(100%,max(860px,calc((100vh - 178px) * 16 / 9)),1240px)}
+  .stage{container-type:inline-size}
+  .frame{aspect-ratio:16/9;grid-template-columns:27cqw minmax(0,1fr);gap:2.4cqw;padding:2.6cqw;border-radius:1.8cqw}
+  .lcard{border-radius:1.5cqw;padding:2.2cqw 2cqw 2.4cqw;box-shadow:.45cqw .45cqw 0 var(--ink)}
+  .lcard .no{font-size:1.15cqw;margin-bottom:.5cqw}
+  .lcard .lt{font-size:3.4cqw;margin-bottom:1.6cqw}
+  .lcard li{font-size:1.5cqw;padding:.8cqw 0}
+  .lcard.hero{padding-top:3.2cqw}
+  .lcard .lt.sm{font-size:2.95cqw;top:.55cqw}
+  /* Concept */
+  .txt{align-self:center;position:relative;top:1.6cqw}
+  .txt p{font-size:1.62cqw}
+  /* Develop */
+  .cards3{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2cqw}
+  .dcard{padding:1.5cqw 1.4cqw 1.6cqw;border-radius:1.3cqw}
+  .dcard .chip{font-size:1.1cqw;padding:.1cqw 1cqw}
+  .dcard h3{font-size:1.85cqw;margin-bottom:.8cqw}
+  .cards3{align-content:center}
+  .dcard li{font-size:1.082cqw;padding:.7cqw 0}
+  /* How to use */
+  .frame.how{--pitch:4.15cqw;--gap:1.6cqw;--wprep:14.5cqw;--whome:17.5cqw;--ws:16.7cqw;--imgrow:calc(4*var(--wprep) + 3*var(--gap));grid-template-columns:12.5cqw minmax(0,1fr);gap:2cqw}
+  .snav{display:flex;flex-direction:column;flex-wrap:nowrap;gap:0}
+  .snav button{flex:none}
+  .snav button[data-step=video]{margin-top:auto}
+  .snav button{display:flex;align-items:center;width:100%;height:var(--pitch);padding:0;font-size:1.5cqw;border-bottom-width:2px}
+  .snav button .no{margin-right:.5cqw}
+  .snav button[aria-selected=true]{display:block;height:auto;font-size:2.5cqw;line-height:1.15;padding:1cqw 0 .9cqw;border-bottom-width:.4cqw}
+  .snav button[aria-selected=true] .no{display:block;margin:0 0 .3cqw;font-size:1.1cqw}
+  .sbody{grid-template-columns:14cqw minmax(0,1fr);gap:3cqw;align-items:start}
+  .sdesc .no,.sdesc h2{display:none}
+  .sdesc{margin-top:0}
+  .step[data-step=home] .sdesc{margin-top:calc(1*var(--pitch) - 2px)}
+  .step[data-step=propose] .sdesc{margin-top:calc(2*var(--pitch) - 2px)}
+  .step[data-step=plan] .sdesc{margin-top:calc(3*var(--pitch) - 2px)}
+  .step[data-step=start] .sdesc{margin-top:calc(4*var(--pitch) - 2px)}
+  .step[data-step=live] .sdesc{margin-top:calc(5*var(--pitch) - 2px)}
+  .step[data-step=pay] .sdesc{margin-top:calc(6*var(--pitch) - 2px)}
+  .step[data-step=archive] .sdesc{margin-top:calc(7*var(--pitch) - 2px)}
+  .step[data-step=video] .sdesc{display:none}
+  .step[data-step=video] .sbody{grid-template-columns:minmax(0,1fr)}
+  .step[data-step=video] .vids{align-self:end}
+  .sdesc li{font-size:1.15cqw;padding:.65cqw 0}
+  .imgs{gap:var(--gap)}
+  .imgs figure{width:19.4cqw}
+  .imgs figure.big{width:calc(var(--imgrow) - var(--whome) - var(--gap))}
+  .imgs figure.w-start{width:44cqw}
+  .imgs figure.w2{width:26cqw}
+  .imgs figure.w-half{width:30.2cqw}
+  .imgs .stack{width:var(--ws);gap:var(--gap)}
+  .imgs .stackcap{margin-top:calc(.7cqw - var(--gap));font-size:1.25cqw}
+  /* 제스처 이미지 높이 = 왼쪽 두 이미지를 쌓은 높이 (진행 중 0.74, 사진 촬영 0.818 비율) */
+  .imgs figure.w-drunk{width:calc((var(--ws) - 4px)*2.57436 + 8px + var(--gap))}
+  .imgs figure.w-home{width:var(--whome)}
+  .imgs figure.w-prep{width:var(--wprep)}
+  .step[data-step=home] .imgs,.step[data-step=propose] .imgs,.step[data-step=plan] .imgs,.step[data-step=archive] .imgs,.step[data-step=live] .imgs{width:var(--imgrow);flex-wrap:nowrap;justify-content:space-between}
+  .step[data-step=home] .imgs figcaption,.step[data-step=propose] .imgs figcaption,.step[data-step=pay] .imgs figcaption,.step[data-step=archive] .imgs figcaption,.step[data-step=live] .imgs figcaption{text-align:center}
+  .step[data-step=pay] .imgs{gap:3cqw}
+  .step[data-step=start] .imgs{align-self:center;justify-content:center;margin-left:-3cqw}
+  .step[data-step=start] .imgs figure{width:auto}
+  .step[data-step=start] .imgs img{width:auto;height:calc(51cqw - 6px)}
+  .step[data-step=home] .imgs figure{width:auto}
+  .step[data-step=home] .imgs img{width:auto;height:calc(var(--imgrow) - var(--whome) - var(--gap))}
+  .sdesc .ind{padding-left:1cqw}
+  .step[data-step=home] .sdesc .ind{padding-left:0}
+  .imgs figure.w-pay{width:24cqw}
+  .imgs figure.w-arc{width:28cqw}
+  .imgs img{border-radius:1.3cqw}
+  .imgs figcaption{font-size:1.25cqw;margin-top:.7cqw}
+  .imgs figcaption span{font-size:1.05cqw}
+  .vids{width:100%;gap:1.4cqw}
+  .vid{border-radius:1.3cqw}
+  .vid h3{font-size:1.4cqw;padding:.9cqw 1.2cqw}
+  footer{max-width:1240px;padding:22px 24px 40px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:flex-end}
+}
+
+/* ───────── 인쇄(PDF): 모든 탭·모든 단계를 한 장씩 ───────── */
+@page{size:1600px 900px;margin:0}
+@media print{
+  .top,footer{display:none}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{padding:0}
+  .panel{display:block!important}
+  .step{display:block!important}
+  .w{width:1600px;margin:0}
+  .stage{container-type:inline-size;break-after:page}
+  .frame{height:900px;aspect-ratio:auto;border:0;border-radius:0;grid-template-columns:27cqw minmax(0,1fr);gap:2.4cqw;padding:3.2cqw}
+  .frame.how{grid-template-columns:12.5cqw minmax(0,1fr)}
+  .step[data-step=start] .imgs img{height:calc(49.6cqw - 2px)}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#concept">Promisul</a>
+  <nav class="tabs" role="tablist" aria-label="Documentation">
+    <button role="tab" data-tab="concept">Concept</button>
+    <button role="tab" data-tab="develop">Develop</button>
+    <button role="tab" data-tab="how">How to use</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ═════ Concept ═════ -->
+<section id="p-concept" class="panel" role="tabpanel">
+  <div class="stage w"><div class="frame">
+    <div class="lcard c1 hero">
+      <p class="no">Concept</p>
+      <h1 class="lt">Promisul</h1>
+    </div>
+    <div class="rarea txt">
+      <p><b>Promisul</b>은 저의 음주팟을 위한 <b>프라이빗 술약 관리 웹앱</b>입니다.<span style="display:block;text-wrap:balance">술약을 제안하는 순간부터 일정 조율과 정산까지, 함께하는 모든 과정을 즐거운 경험으로 만듭니다.</span></p>
+      <p>우리는 모두 다른 지역에서 생활하고 있어, 본가에 내려가는 날이 불규칙해 서로의 일정을 파악하고 시간을 맞춰 만나야 합니다. 하지만 서로 ‘아, 이땐 안 내려오겠지..’, ‘이때는 피곤하겠지..’ 하며 본가 방문 일정을 굳이 말을 꺼내지 않는 날도 있습니다. 또 약속을 정하다가도 이야기가 다른 길로 새게 되어 정한 내용들이 제대로 정리되지 않곤 합니다.</p>
+      <p>저는 이러한 작은 불편들을 해결해 보고자 우리의 필요를 목적으로, 우리만을 위해 존재하는 앱이 있었으면 좋겠다는 생각에서 출발했습니다.</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- ═════ Develop ═════ -->
+<section id="p-develop" class="panel" role="tabpanel">
+  <div class="stage w"><div class="frame">
+    <div class="lcard c2 hero">
+      <p class="no">Develop</p>
+      <h2 class="lt">Feedback</h2>
+    </div>
+    <div class="rarea cards3">
+      <article class="dcard c1">
+        <span class="chip">01</span>
+        <h3>제스처 부족</h3>
+        <ul>
+          <li><b>기존</b>술약 제안 제스처</li>
+          <li><b>추가</b>술자리 시작 제스처, 만취자 기록 제스처</li>
+        </ul>
+      </article>
+      <article class="dcard c2">
+        <span class="chip">02</span>
+        <h3>입력 정보의 복잡함</h3>
+        <ul>
+          <li><b>삭제</b>상황에 따라 달라질 수 있는 요소 (주종 계획, 노래방 방문 여부, 메뉴 설정 및 투표 기능)</li>
+          <li><b>반영</b>평소에도 별 계획 없이 만나는 특징 → 술자리 계획 요소 최소화</li>
+        </ul>
+      </article>
+      <article class="dcard c3">
+        <span class="chip">03</span>
+        <h3>특수성</h3>
+        <ul>
+          <li><b>사전 음주 보고서</b>술을 이미 마시고 오는 친구를 위해</li>
+          <li><b>선곡 리스트</b>노래방에서 부를 노래를 정하지 못하는 본인을 위해</li>
+          <li><b>선심 쓰기</b>서로 더 내고 싶어 하는 마음을 반영</li>
+          <li><b>술자리 시작 제스처</b>세 명이 함께해야만 시작되는 제스처</li>
+        </ul>
+      </article>
+    </div>
+  </div></div>
+</section>
+
+<!-- ═════ How to use ═════ -->
+<section id="p-how" class="panel" role="tabpanel">
+  <article class="step" data-step="prep"><div class="stage w"><div class="frame how">
+    <nav class="snav" role="tablist" aria-label="단계"></nav>
+    <div class="sbody">
+      <div class="sdesc"><p class="no">00</p><h2>준비</h2><ul><li>프로필&nbsp;이름, 이모지, 재정&nbsp;상태, 귀가&nbsp;주소, 계좌번호</li><li>개인별 본가 방문 일정</li><li>노래방 리스트</li><li>술집 리스트</li></ul></div>
+      <div class="imgs"><figure class="w-prep"><img src="img/profile_a.png" alt="프로필" loading="lazy"><figcaption>프로필</figcaption></figure><figure class="w-prep"><img src="img/cal.png" alt="개인별 본가 방문 일정" loading="lazy"><figcaption>개인별 본가 방문 일정</figcaption></figure><figure class="w-prep"><img src="img/songs.png" alt="노래방 리스트" loading="lazy"><figcaption>노래방 리스트</figcaption></figure><figure class="w-prep"><img src="img/favs.png" alt="술집 리스트" loading="lazy"><figcaption>술집 리스트</figcaption></figure></div>
+    </div>
+  </div></div></article>
+
+  <article class="step" data-step="home"><div class="stage w"><div class="frame how">
+    <nav class="snav" role="tablist" aria-label="단계"></nav>
+    <div class="sbody">
+      <div class="sdesc"><p class="no">01</p><h2>홈</h2><ul><li>카메라와 마이크 켜기<span class="ind">(제안 제스처용)</span></li><li>전체 본가 방문 일정</li><li>술약 현황</li></ul></div>
+      <div class="imgs"><figure class="sq big"><img src="img/home.gif" alt="술약 제안 제스처" style="background:#f8f7f4"><figcaption>술약 제안 제스처</figcaption></figure><figure class="w-home"><img src="img/home_a.png" alt="홈 화면" loading="lazy"><figcaption>홈 화면</figcaption></figure></div>
+    </div>
+  </div></div></article>
+
+  <article class="step" data-step="propose"><div class="stage w"><div class="frame how">
+    <nav class="snav" role="tablist" aria-label="단계"></nav>
+    <div class="sbody">
+      <div class="sdesc"><p class="no">02</p><h2>제안</h2><ul><li>술약 제안 제스처<span class="ind">→ 제안 화면으로 이동</span></li><li>전체 찬성 시 자동 성립</li></ul></div>
+      <div class="imgs"><figure><img src="img/new.png" alt="술약 제안" loading="lazy"><figcaption>술약 제안</figcaption></figure><figure><img src="img/d_pending.png" alt="제안 대기" loading="lazy"><figcaption>응답 대기</figcaption></figure><figure><img src="img/d_confirmed.png" alt="술약 성립" loading="lazy"><figcaption>술약 성립</figcaption></figure></div>
+    </div>
+  </div></div></article>
+
+  <article class="step" data-step="plan"><div class="stage w"><div class="frame how">
+    <nav class="snav" role="tablist" aria-label="단계"></nav>
+    <div class="sbody">
+      <div class="sdesc"><p class="no">03</p><h2>계획</h2><ul><li>장소</li><li>잼얘리스트</li><li>사전 음주 보고서</li><li>귀가시간</li></ul></div>
+      <div class="imgs"><figure class="w-half"><img src="img/plan_a.png" alt="계획 화면 (장소, 잼얘리스트)" loading="lazy"></figure><figure class="w-half"><img src="img/plan_b.png" alt="계획 화면 (사전 음주 보고서, 귀가시간)" loading="lazy"></figure></div>
+    </div>
+  </div></div></article>
+
+  <article class="step" data-step="start"><div class="stage w"><div class="frame how">
+    <nav class="snav" role="tablist" aria-label="단계"></nav>
+    <div class="sbody">
+      <div class="sdesc"><p class="no">04</p><h2>시작</h2><ul><li>시작 제스처<span class="ind">→ 술자리 시작</span></li><li>진행 화면으로 전환</li></ul></div>
+      <div class="imgs"><figure class="sq w-start"><img src="img/start.jpg" alt="별 모양으로 모은 V자 손 다섯 개"></figure></div>
+    </div>
+  </div></div></article>
+
+  <article class="step" data-step="live"><div class="stage w"><div class="frame how">
+    <nav class="snav" role="tablist" aria-label="단계"></nav>
+    <div class="sbody">
+      <div class="sdesc"><p class="no">05</p><h2>진행 중</h2><ul><li>사진 촬영</li><li>오늘의 만취자</li><li>정산</li><li>노래방 리스트</li><li>술자리 종료</li></ul></div>
+      <div class="imgs"><div class="stack"><figure><img src="img/d_live.png" alt="진행 중 화면" loading="lazy"></figure><figure><img src="img/cam.png" alt="사진 촬영" loading="lazy"></figure><p class="stackcap">진행 화면 &amp; 사진 촬영</p></div><figure class="sq w-drunk"><img src="img/drunk.jpg" alt="검지로 만취자 가리키기" loading="lazy"><figcaption>만취자 기록 제스처</figcaption></figure></div>
+    </div>
+  </div></div></article>
+
+  <article class="step" data-step="pay"><div class="stage w"><div class="frame how">
+    <nav class="snav" role="tablist" aria-label="단계"></nav>
+    <div class="sbody">
+      <div class="sdesc"><p class="no">06</p><h2>정산</h2><ul><li>결제 내역 입력</li><li>금액 공유</li></ul></div>
+      <div class="imgs"><figure class="w-pay"><img src="img/pay.png" alt="결제자 화면" loading="lazy"><figcaption>결제자 화면</figcaption></figure><figure class="w-pay"><img src="img/pay2.png" alt="결제자 외 화면" loading="lazy"><figcaption>결제자 외 화면</figcaption></figure></div>
+    </div>
+  </div></div></article>
+
+  <article class="step" data-step="archive"><div class="stage w"><div class="frame how">
+    <nav class="snav" role="tablist" aria-label="단계"></nav>
+    <div class="sbody">
+      <div class="sdesc"><p class="no">07</p><h2>아카이브</h2><ul><li>사진 및 공동작성 메모</li><li>주종 · 병 수</li><li>장소</li><li>노래방 유무</li></ul></div>
+      <div class="imgs"><figure><img src="img/rec_a.png" alt="사진 및 공동작성 메모" loading="lazy"><figcaption>사진 및 공동작성 메모</figcaption></figure><figure><img src="img/rec_b.png" alt="그외요소 기록" loading="lazy"><figcaption>그외요소 기록</figcaption></figure><figure><img src="img/arc.png" alt="아카이브 화면" loading="lazy"><figcaption>아카이브 화면</figcaption></figure></div>
+    </div>
+  </div></div></article>
+
+  <article class="step" data-step="video"><div class="stage w"><div class="frame how">
+    <nav class="snav" role="tablist" aria-label="단계"></nav>
+    <div class="sbody">
+      <div class="sdesc"><p class="no">Video</p><h2>실사용 영상</h2></div>
+      <div class="vids" id="vids"></div>
+    </div>
+  </div></div></article>
+
+</section>
+
+</main>
+
+<footer>
+  <div class="g">A web app can be a home-cooked meal · Interactive Design (2) · 나, 너, 우리를 위한 디자인하기</div>
+</footer>
+
+<script>
+(function(){
+  // 영상 링크: 올리면 여기 주소만 채우세요 (YouTube/Vimeo 공유 주소나 mp4 주소)
+  var VIDEOS=[
+    {title:"실사용 영상", url:""}
+  ];
+
+  var TABS=["concept","develop","how"];
+  var STEPS=["prep","home","propose","plan","start","live","pay","archive","video"];
+  var tab="concept", step="prep";
+
+  function embed(u){
+    if(!u) return '<span>영상 준비 중</span>';
+    var m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/);
+    if(m) return '<iframe src="https://www.youtube.com/embed/'+m[1]+'" allowfullscreen loading="lazy"></iframe>';
+    m=u.match(/vimeo\.com\/(\d+)/);
+    if(m) return '<iframe src="https://player.vimeo.com/video/'+m[1]+'" allowfullscreen loading="lazy"></iframe>';
+    if(/\.(mp4|webm)(\?|$)/i.test(u)) return '<video src="'+u+'" controls playsinline></video>';
+    return '<a href="'+u+'" target="_blank" rel="noopener">영상 열기</a>';
+  }
+  document.getElementById("vids").innerHTML=VIDEOS.map(function(v){
+    return '<div class="vid"><div class="fr">'+embed(v.url)+'</div></div>';
+  }).join("");
+
+  var NAV=[["prep","00","준비"],["home","01","홈"],["propose","02","제안"],["plan","03","계획"],["start","04","시작"],["live","05","진행 중"],["pay","06","정산"],["archive","07","아카이브"],["video","실사용 영상","",0]];
+  document.querySelectorAll(".step").forEach(function(st){
+    st.querySelector(".snav").innerHTML=NAV.map(function(n){
+      var lab=n[3]===1||n[3]===0?'<span class="lab">'+n[1]+'</span>':'<span class="no">'+n[1]+'</span><span class="lab">'+n[2]+'</span>';
+      return '<button role="tab" data-step="'+n[0]+'" aria-selected="'+(n[0]===st.dataset.step)+'">'+lab+'</button>';
+    }).join("");
+  });
+  function render(){
+    document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===tab)});
+    TABS.forEach(function(t){document.getElementById("p-"+t).classList.toggle("on",t===tab)});
+    document.querySelectorAll(".step").forEach(function(s){s.classList.toggle("on",s.dataset.step===step)});
+  }
+  function fromHash(){
+    var h=location.hash.replace("#","").split("/");
+    tab=TABS.indexOf(h[0])>=0?h[0]:"concept";
+    if(tab==="how"&&STEPS.indexOf(h[1])>=0) step=h[1];
+    render();
+  }
+  function go(t,s){ tab=t; if(s) step=s; render(); try{ history.replaceState(null,"","#"+(t==="how"?"how/"+step:t)); }catch(e){} }
+  document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.tab);window.scrollTo({top:0})})});
+  document.querySelectorAll(".snav button").forEach(function(b){b.addEventListener("click",function(){go("how",b.dataset.step)})});
+  window.addEventListener("hashchange",fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>
