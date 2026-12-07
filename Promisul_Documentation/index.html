@@ -93,6 +93,12 @@ main{padding:20px 16px 8px}
 .vid{border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--cream)}
 .vid .fr{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:#fff;font-weight:700;color:var(--gray)}
 .vid .fr iframe,.vid .fr video{width:100%;height:100%;border:0}
+.vid .fr{position:relative}
+.vid .pfb{display:none;position:absolute;inset:0;background:#fff;text-decoration:none}
+.vid .pfb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vid .pfb .pl{position:absolute;right:24px;bottom:18px;width:76px;height:76px;border-radius:50%;background:var(--coral);border:4px solid var(--ink)}
+.vid .pfb .pl::after{content:"";position:absolute;left:50%;top:50%;margin:-15px 0 0 -9px;border-style:solid;border-width:15px 0 15px 26px;border-color:transparent transparent transparent var(--ink)}
+.vid .pfb em{position:absolute;left:24px;bottom:22px;font-style:normal;font-weight:800;font-size:24px;line-height:1;padding:10px 20px;border:3px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink)}
 .vid h3{padding:10px 14px;font-size:16px;font-weight:900}
 
 /* ───────── 맨 아래 ───────── */
@@ -195,6 +201,8 @@ footer .g{color:var(--gray)}
   .frame{height:900px;aspect-ratio:auto;border:0;border-radius:0;grid-template-columns:27cqw minmax(0,1fr);gap:2.4cqw;padding:3.2cqw}
   .frame.how{grid-template-columns:12.5cqw minmax(0,1fr)}
   .step[data-step=start] .imgs img{height:calc(49.6cqw - 2px)}
+  .vid .fr iframe{display:none}
+  .vid .pfb{display:block}
 }
 </style>
 </head>
@@ -350,7 +358,7 @@ footer .g{color:var(--gray)}
 (function(){
   // 영상 링크: 올리면 여기 주소만 채우세요 (YouTube/Vimeo 공유 주소나 mp4 주소)
   var VIDEOS=[
-    {title:"실사용 영상", url:""}
+    {title:"실사용 영상", url:"https://youtu.be/okM4Oy0d3tw"}
   ];
 
   var TABS=["concept","develop","how"];
@@ -360,7 +368,8 @@ footer .g{color:var(--gray)}
   function embed(u){
     if(!u) return '<span>영상 준비 중</span>';
     var m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/);
-    if(m) return '<iframe src="https://www.youtube.com/embed/'+m[1]+'" allowfullscreen loading="lazy"></iframe>';
+    if(m) return '<iframe src="https://www.youtube.com/embed/'+m[1]+'" title="Promisul 실사용 영상" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>'
+      +'<a class="pfb" href="https://youtu.be/'+m[1]+'" target="_blank" rel="noopener"><img src="img/video_poster.jpg" alt="" loading="eager"><i class="pl"></i><em>▶ youtu.be/'+m[1]+'</em></a>';
     m=u.match(/vimeo\.com\/(\d+)/);
     if(m) return '<iframe src="https://player.vimeo.com/video/'+m[1]+'" allowfullscreen loading="lazy"></iframe>';
     if(/\.(mp4|webm)(\?|$)/i.test(u)) return '<video src="'+u+'" controls playsinline></video>';
